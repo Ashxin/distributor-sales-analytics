@@ -7,3 +7,8 @@
 - Status column: dropped, because it was empty in all rows; paid/unpaid will be derived later
 - Financial year: derived from bill date (April to March) because bill numbers restart every April
 - Split into bills and payments tables, because payments are lump sums not tied to a bill
+
+## Validation (dummy data only)
+- Cross-checked cleaned bills against the answer file: found N amounts with swapped digits
+- Corrections listed in docs/manual_corrections.csv
+- Real-data equivalent: monthly control totals from the billing book plus a random 5% check against paper
