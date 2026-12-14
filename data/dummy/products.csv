@@ -1,0 +1,31 @@
+product_id,category,product_name,unit_cost,margin_pct,list_rate
+P001,Notebooks,Notebook 40pg,14,0.14,15.96
+P002,Notebooks,Notebook 80pg,24,0.14,27.36
+P003,Notebooks,Notebook 160pg,44,0.15,50.6
+P004,Notebooks,Record Book,58,0.17,67.86
+P005,Notebooks,Drawing Book,30,0.16,34.8
+P006,Notebooks,Graph Book,36,0.16,41.76
+P007,Stationery,Pen (box of 10),55,0.27,69.85
+P008,Stationery,Pencil (box of 10),38,0.26,47.88
+P009,Stationery,Eraser/Sharpener set,20,0.3,26.0
+P010,Stationery,Scale 30cm,9,0.28,11.52
+P011,Stationery,Marker pen pack,65,0.24,80.6
+P012,Stationery,Glue stick,12,0.27,15.24
+P013,Bags,School bag small,260,0.2,312.0
+P014,Bags,School bag large,420,0.22,512.4
+P015,Bags,Lunch bag,120,0.24,148.8
+P016,Bags,Pouch,40,0.25,50.0
+P017,Uniforms,Shirt fabric (m),85,0.3,110.5
+P018,Uniforms,Trouser fabric (m),120,0.31,157.2
+P019,Uniforms,Tie,35,0.34,46.9
+P020,Uniforms,Belt,45,0.33,59.85
+P021,Uniforms,Socks pair,30,0.29,38.7
+P022,Art & Geometry,Geometry box,70,0.27,88.9
+P023,Art & Geometry,Colour pencil set,60,0.28,76.8
+P024,Art & Geometry,Crayon set,35,0.29,45.15
+P025,Art & Geometry,Water colour set,90,0.26,113.4
+P026,Lab & Craft,Lab record sheets (ream),210,0.17,245.7
+P027,Lab & Craft,Chart paper (pack),75,0.18,88.5
+P028,Lab & Craft,Craft kit,110,0.2,132.0
+P029,Files & Paper,File folder,28,0.12,31.36
+P030,Files & Paper,A4 paper ream,235,0.1,258.5

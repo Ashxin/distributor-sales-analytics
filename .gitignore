@@ -1,0 +1,11 @@
+# real client data must never reach GitHub
+data/raw/*
+!data/raw/.gitkeep
+data/private/
+*mapping*
+
+# python / jupyter
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.env
