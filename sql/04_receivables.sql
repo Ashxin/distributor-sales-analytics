@@ -1,4 +1,8 @@
--- 03_receivables.sql (new file in sql/)
+-- 04_receivables.sql
+-- Receivables aging with FIFO allocation of payments (synthetic data)
+-- Assumption: each client's total payments settle the oldest bills first.
+-- As-of date: 2026-10-31 (last date in the data).
+
 -- 8a total paid per client
 SELECT client_id,
        SUM(pay_amount) AS total_paid,
@@ -37,7 +41,7 @@ FROM run r
 LEFT JOIN paid p ON p.client_id = r.client_id
 ORDER BY r.client_id, r.bill_date, r.bill_id;
 
--- 8d receivables aging as of 31 Oct 2026
+-- 8d aging buckets as of 2026-10-31
 WITH paid AS (
     SELECT client_id, SUM(pay_amount) AS total_paid
     FROM payments
@@ -63,10 +67,10 @@ aged AS (
     FROM fifo
     WHERE unpaid > 0
 )
-SELECT CASE WHEN days_overdue <= 0   THEN 'Not yet due'
-            WHEN days_overdue <= ___ THEN '1-30'
-            WHEN days_overdue <= ___ THEN '31-60'
-            WHEN days_overdue <= ___ THEN '61-90'
+SELECT CASE WHEN days_overdue <= 0  THEN 'Not yet due'
+            WHEN days_overdue <= 30 THEN '1-30'
+            WHEN days_overdue <= 60 THEN '31-60'
+            WHEN days_overdue <= 90 THEN '61-90'
             ELSE '90+' END AS bucket,
        COUNT(*)    AS bills,
        SUM(unpaid) AS unpaid
