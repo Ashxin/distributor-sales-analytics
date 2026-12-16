@@ -7,12 +7,15 @@ WITH client_revenue AS (
     FROM bills
     GROUP BY client_id
 )
+
+-- 6b: top-10 clients' share of total revenue    
 SELECT client_id, revenue, bills,
        RANK() OVER (ORDER BY revenue DESC)                  AS revenue_rank,
        ROUND(100.0 * revenue / SUM(revenue) OVER (), 2)     AS pct_of_total
 FROM client_revenue
 ORDER BY revenue_rank;
 
+-- 6c: cumulative revenue share (Pareto curve data)
 WITH client_revenue AS (
     SELECT client_id, SUM(bill_amount) AS revenue
     FROM bills
@@ -23,10 +26,14 @@ ranked AS (
            ROW_NUMBER() OVER (ORDER BY revenue DESC) AS rn
     FROM client_revenue
 )
+
+
+    
 SELECT SUM(revenue) FILTER (WHERE rn <= 10)                                  AS top10_revenue,
        SUM(revenue)                                                          AS total_revenue,
        ROUND(100.0 * SUM(revenue) FILTER (WHERE rn <= 10) / SUM(revenue), 1) AS top10_share_pct
 FROM ranked;
+-- 6c: cumulative revenue share (Pareto curve data)
 
 WITH client_revenue AS (
     SELECT client_id, SUM(bill_amount) AS revenue
@@ -39,6 +46,7 @@ cum AS (
                  / SUM(revenue) OVER ()              AS cumulative_pct
     FROM client_revenue
 )
+-- 6d: number of clients needed to reach 80% of revenue
 SELECT MIN(rn) AS clients_for_80pct
 FROM cum
 WHERE cumulative_pct >= 80;
