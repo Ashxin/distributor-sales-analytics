@@ -55,3 +55,22 @@ Revenue is moderately concentrated, less than the classic 80/20 rule. The top 10
 4. Start the 1-30 day bucket (325,098) now. A reminder works best before the balance ages further.
 
 **Limitations:** FIFO is an assumption, because the ledger does not say which bill each payment settles. A different allocation would change the buckets and the client ranking, not the total unpaid. 18 clients paid slightly more than they were billed (5,066 in total, the largest 948). Their overpayment is counted as zero unpaid, not as a credit, so total unpaid (1,780,833) is 5,066 higher than billed minus paid (1,775,767). Days overdue is measured from the due date to the fixed as-of date.
+
+## Reorder behaviour (synthetic data, not a real result)
+
+**Question:** Which clients are overdue for a reorder, against their own usual ordering pattern?
+
+**Method:** For each client, the gap in days between consecutive bills is computed with `LAG`, then averaged to get that client's typical reorder cycle. A client is flagged overdue if the time since their last bill (as of **31 Oct 2026**) exceeds **2x their own average gap**, and only if they have at least **5** historical gaps (6 or more bills). The floor was added after testing the 2x rule on its own: it flagged 22 clients, but several of the extra ones had only 3 or 4 historical orders, so a single unusually long wait inflated their average and their ratio. Requiring at least 5 gaps removed 7 of those noisy cases and left a tighter, more defensible list.
+
+**Findings (as of 31 Oct 2026):**
+- 15 of 70 clients (21%) are overdue for reorder by this rule.
+- The most extreme cases: Client_043 (usual gap 18.3 days, now 416 days since last order, 22.7x), Client_059 (29.9 days usual, 339 days since, 11.3x), and Client_053 (21.9 days usual, 222 days since, 10.1x).
+- Several flagged clients have a solid order history behind the average, so the signal is trustworthy: Client_052 (17 gaps, 8.6x), Client_064 (21 gaps, 5.0x), Client_025 (32 gaps, 4.8x).
+- A client can have one very large historical gap and still not be currently overdue. Client_022's biggest single gap was 303 days, but its most recent bill was only 49 days before the as-of date (0.4x its average), so it is not flagged.
+
+**Recommendation:**
+1. Start outreach with Client_043, 059 and 053. Their ratios are far beyond the rest, and all have enough order history (7 or more gaps) to trust the average.
+2. Treat the 15 flagged clients as a watchlist for Step 10's segmentation, alongside the receivables and concentration results, rather than acting on reorder lapse alone.
+3. For clients with fewer than 5 historical orders, the average gap is unreliable; don't apply this rule to them, and judge them case by case instead.
+
+**Limitations:** The threshold (2x the client's own average, with a 5-gap minimum) is a judgment call tuned against this dataset, not a fixed industry rule. A client who orders rarely but regularly (long average gap, few orders) is harder to assess with this method. The rule only looks at the gap since the last bill; it does not distinguish a client who stopped entirely from one who is simply mid-cycle.
