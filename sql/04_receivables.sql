@@ -77,3 +77,46 @@ SELECT CASE WHEN days_overdue <= 0  THEN 'Not yet due'
 FROM aged
 GROUP BY 1
 ORDER BY MIN(days_overdue);
+
+-- 8e overdue amount per client as of 2026-10-31
+WITH paid AS (
+    SELECT client_id, SUM(pay_amount) AS total_paid
+    FROM payments
+    GROUP BY client_id
+),
+run AS (
+    SELECT bill_id, client_id, bill_date, bill_amount,
+           SUM(bill_amount) OVER (PARTITION BY client_id
+               ORDER BY bill_date, bill_id ROWS UNBOUNDED PRECEDING) AS running_billed
+    FROM bills
+),
+fifo AS (
+    SELECT r.bill_id, r.client_id, r.bill_date, c.payment_terms_days,
+           LEAST(r.bill_amount,
+                 GREATEST(0, r.running_billed - COALESCE(p.total_paid, 0))) AS unpaid
+    FROM run r
+    JOIN clients c ON c.client_id = r.client_id
+    LEFT JOIN paid p ON p.client_id = r.client_id
+),
+aged AS (
+    SELECT *,
+           DATE '2026-10-31' - (bill_date + payment_terms_days) AS days_overdue
+    FROM fifo
+    WHERE unpaid > 0
+),
+per_client AS (
+    SELECT client_id,
+           COUNT(*)           AS overdue_bills,
+           SUM(unpaid)        AS overdue_amount,
+           MAX(days_overdue)  AS oldest_days_overdue
+    FROM aged
+    WHERE days_overdue > 0
+    GROUP BY client_id
+)
+SELECT client_id, overdue_bills, overdue_amount, oldest_days_overdue,
+       ROUND(100.0 * overdue_amount / SUM(overdue_amount) OVER (), 1) AS pct_of_overdue,
+       ROUND(100.0 * SUM(overdue_amount) OVER (ORDER BY overdue_amount DESC
+                                               ROWS UNBOUNDED PRECEDING)
+                   / SUM(overdue_amount) OVER (), 1)                  AS cumulative_pct
+FROM per_client
+ORDER BY overdue_amount DESC;

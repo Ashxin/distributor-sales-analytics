@@ -44,11 +44,14 @@ Revenue is moderately concentrated, less than the classic 80/20 rule. The top 10
 - 1,239,366 (69.6%) is not yet due. 541,467 (30.4%) across 48 bills is overdue.
 - Overdue by bucket: 1-30 days 325,098 (18.3%), 31-60 days 126,621 (7.1%), 61-90 days 35,022 (2.0%), 90+ days 54,726 (3.1%).
 - 89,748 (5.0%) is more than 60 days overdue.
-- The 13 bills in the 90+ bucket average about 4,210 each, so the oldest balances are small.
+- Overdue is concentrated: 40 clients have an overdue balance, but Client_039 alone holds 132,134 (24.4%), the top 3 clients hold 43.0%, and the top 10 clients hold 80.7%.
+- Amount and lateness are different problems. Client_032 (53,850) and Client_048 (46,946) are only 2 and 5 days overdue. Client_022 owes 40,424 and its oldest bill is 307 days overdue.
+- 19 clients owe less than 200 each (1,606 together, 0.3% of the overdue amount). These are likely small leftovers from allocating round-number payments to bills with uneven amounts, not real arrears.
 
 **Recommendation:**
-1. Start collection with the 1-30 day bucket. It holds the largest overdue amount (325,098), and a reminder call is most effective before the balance ages further.
-2. Review the 13 bills in the 90+ bucket one by one and decide whether each gets a final follow-up or is written off. Their value is small, but they are the oldest balances.
-3. Identify which clients account for the overdue amount, so calls go to the clients that matter most.
+1. Call the top 10 clients by overdue amount first (Client_039, 032, 048, 022, 046, 011, 068, 030, 041, 051). They hold 80.7% of the overdue money.
+2. Treat Client_022 separately: its oldest bill is 307 days overdue, so it needs a firm follow-up on the whole balance, not a reminder.
+3. Ignore balances under about 500 in collection calls. They cost more to chase than they return, and they are probably rounding leftovers.
+4. Start the 1-30 day bucket (325,098) now. A reminder works best before the balance ages further.
 
-**Limitations:** FIFO is an assumption, because the ledger does not say which bill each payment settles. A different allocation would change the buckets, not the total unpaid. A few clients paid slightly more than they were billed; their overpayment is counted as zero unpaid, not as a credit. The ledger has no payment dates per bill, so days overdue is measured from the due date to the fixed as-of date.
+**Limitations:** FIFO is an assumption, because the ledger does not say which bill each payment settles. A different allocation would change the buckets and the client ranking, not the total unpaid. 18 clients paid slightly more than they were billed (5,066 in total, the largest 948). Their overpayment is counted as zero unpaid, not as a credit, so total unpaid (1,780,833) is 5,066 higher than billed minus paid (1,775,767). Days overdue is measured from the due date to the fixed as-of date.
