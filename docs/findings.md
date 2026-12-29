@@ -74,3 +74,25 @@ Revenue is moderately concentrated, less than the classic 80/20 rule. The top 10
 3. For clients with fewer than 5 historical orders, the average gap is unreliable; don't apply this rule to them, and judge them case by case instead.
 
 **Limitations:** The threshold (2x the client's own average, with a 5-gap minimum) is a judgment call tuned against this dataset, not a fixed industry rule. A client who orders rarely but regularly (long average gap, few orders) is harder to assess with this method. The rule only looks at the gap since the last bill; it does not distinguish a client who stopped entirely from one who is simply mid-cycle.
+
+
+## Segmentation (RFM) (synthetic data, not a real result)
+
+**Question:** Group clients by value and behaviour so the owner can act differently on each group.
+
+**Method:** Each client is scored 1 (worst) to 5 (best) on three measures using `NTILE(5)`: Recency (days since last bill, inverted so recent = 5), Frequency (bill count), and Monetary (total revenue). The three scores are combined with simple rules into five segments: Champions (all three high), At Risk (recency low, but frequency or revenue high), New / Occasional (recent but infrequent), Dormant (all three low), and Steady (everyone else).
+
+**Findings:**
+- Champions: 17 clients (24%). Strong across recency, frequency and revenue; includes several of the top-10 revenue clients from the concentration analysis (Client_018, 020, 027, 029, 039).
+- At Risk: 9 clients (13%). Previously high-value (frequency or revenue score 4+) but now quiet on recency. Client_052 and Client_053 are the sharpest cases: both scored 5 on frequency and revenue but 1 on recency, and both are fully paid up, so the drop-off is not a payment dispute.
+- Dormant: 14 clients (20%). Low on all three measures; this group overlaps heavily with the 15 clients flagged "overdue for reorder" in Step 9.
+- New / Occasional: 4 clients (6%). Recent orders but low frequency; RFM alone cannot tell a brand-new client from an occasional one.
+- Steady: 26 clients (37%), the largest group, with no outstanding signal on any measure.
+
+**Recommendation:**
+1. Protect the 17 Champions: assign a named contact and prioritise their service, since they carry a large share of revenue (several also lead the concentration ranking from Step 6).
+2. Call the 9 At Risk clients first, starting with Client_052 and Client_053. They were worth the most and have gone quiet without an unpaid balance to explain it, so a direct check-in is the highest-value use of outreach time.
+3. Don't spend collection or sales effort on the 14 Dormant clients without a specific reason; treat them as a separate win-back campaign rather than routine follow-up.
+4. Watch the 4 New / Occasional clients over the next quarter to see whether they become Steady or fade, since the data alone can't tell which this is.
+
+**Limitations:** `NTILE(5)` splits clients into equal-sized groups regardless of natural breaks in the data, so a client just above or below a cutoff can land in a different bucket than a very similar client. The segment rules are a judgment call, not a standard industry formula. Recency, frequency and monetary are each scored independently, so a client can score well on one and poorly on another without that nuance showing in the final label.
