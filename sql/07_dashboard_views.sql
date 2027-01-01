@@ -25,3 +25,27 @@ SELECT *,
            ELSE 'Steady'
        END AS segment
 FROM rfm;
+
+-- Reorder status per client, as-of 2026-10-31 (same logic as 9c)
+CREATE OR REPLACE VIEW v_client_reorder AS
+WITH gaps AS (
+    SELECT client_id, bill_date,
+           bill_date - LAG(bill_date) OVER (
+               PARTITION BY client_id ORDER BY bill_date
+           ) AS gap_days
+    FROM bills
+),
+summary AS (
+    SELECT client_id,
+           ROUND(AVG(gap_days), 1)            AS avg_gap_days,
+           COUNT(gap_days)                    AS gap_count,
+           MAX(bill_date)                     AS last_bill_date,
+           DATE '2026-10-31' - MAX(bill_date) AS days_since_last_bill
+    FROM gaps
+    GROUP BY client_id
+)
+SELECT client_id, avg_gap_days, gap_count, last_bill_date, days_since_last_bill,
+       ROUND(days_since_last_bill / avg_gap_days, 1) AS ratio,
+       CASE WHEN gap_count >= 5 AND days_since_last_bill > 2 * avg_gap_days
+            THEN TRUE ELSE FALSE END AS overdue_for_reorder
+FROM summary;
