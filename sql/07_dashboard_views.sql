@@ -49,3 +49,43 @@ SELECT client_id, avg_gap_days, gap_count, last_bill_date, days_since_last_bill,
        CASE WHEN gap_count >= 5 AND days_since_last_bill > 2 * avg_gap_days
             THEN TRUE ELSE FALSE END AS overdue_for_reorder
 FROM summary;
+
+-- Unpaid bills with aging bucket, FIFO, as-of 2026-10-31 (same logic as 8d)
+CREATE OR REPLACE VIEW v_receivables AS
+WITH paid AS (
+    SELECT client_id, SUM(pay_amount) AS total_paid
+    FROM payments
+    GROUP BY client_id
+),
+run AS (
+    SELECT bill_id, client_id, bill_date, bill_amount,
+           SUM(bill_amount) OVER (PARTITION BY client_id
+               ORDER BY bill_date, bill_id ROWS UNBOUNDED PRECEDING) AS running_billed
+    FROM bills
+),
+fifo AS (
+    SELECT r.bill_id, r.client_id, r.bill_date, c.payment_terms_days,
+           LEAST(r.bill_amount,
+                 GREATEST(0, r.running_billed - COALESCE(p.total_paid, 0))) AS unpaid
+    FROM run r
+    JOIN clients c ON c.client_id = r.client_id
+    LEFT JOIN paid p ON p.client_id = r.client_id
+),
+aged AS (
+    SELECT *,
+           DATE '2026-10-31' - (bill_date + payment_terms_days) AS days_overdue
+    FROM fifo
+    WHERE unpaid > 0
+)
+SELECT bill_id, client_id, bill_date, unpaid, days_overdue,
+       CASE WHEN days_overdue <= 0  THEN 'Not yet due'
+            WHEN days_overdue <= 30 THEN '1-30'
+            WHEN days_overdue <= 60 THEN '31-60'
+            WHEN days_overdue <= 90 THEN '61-90'
+            ELSE '90+' END AS bucket,
+       CASE WHEN days_overdue <= 0  THEN 1
+            WHEN days_overdue <= 30 THEN 2
+            WHEN days_overdue <= 60 THEN 3
+            WHEN days_overdue <= 90 THEN 4
+            ELSE 5 END AS bucket_order
+FROM aged;
