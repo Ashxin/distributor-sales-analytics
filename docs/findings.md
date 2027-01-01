@@ -83,8 +83,8 @@ Revenue is moderately concentrated, less than the classic 80/20 rule. The top 10
 **Method:** Each client is scored 1 (worst) to 5 (best) on three measures using `NTILE(5)`: Recency (days since last bill, inverted so recent = 5), Frequency (bill count), and Monetary (total revenue). The three scores are combined with simple rules into five segments: Champions (all three high), At Risk (recency low, but frequency or revenue high), New / Occasional (recent but infrequent), Dormant (all three low), and Steady (everyone else).
 
 **Findings:**
-- Champions: 17 clients (24%). Strong across recency, frequency and revenue; includes several of the top-10 revenue clients from the concentration analysis (Client_018, 020, 027, 029, 039).
-- At Risk: 9 clients (13%). Previously high-value (frequency or revenue score 4+) but now quiet on recency. Client_052 and Client_053 are the sharpest cases: both scored 5 on frequency and revenue but 1 on recency, and both are fully paid up, so the drop-off is not a payment dispute.
+- Champions: 16 clients (24%). Strong across recency, frequency and revenue; includes several of the top-10 revenue clients from the concentration analysis (Client_018, 020, 027, 029, 039).
+- At Risk: 10 clients (13%). Previously high-value (frequency or revenue score 4+) but now quiet on recency. Client_052 and Client_053 are the sharpest cases: both scored 5 on frequency and revenue but 1 on recency, and both are fully paid up, so the drop-off is not a payment dispute.
 - Dormant: 14 clients (20%). Low on all three measures; this group overlaps heavily with the 15 clients flagged "overdue for reorder" in Step 9.
 - New / Occasional: 4 clients (6%). Recent orders but low frequency; RFM alone cannot tell a brand-new client from an occasional one.
 - Steady: 26 clients (37%), the largest group, with no outstanding signal on any measure.

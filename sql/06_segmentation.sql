@@ -17,9 +17,9 @@ SELECT r.client_id,
        r.days_since_last_bill,
        fm.bills,
        fm.revenue,
-       NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC) AS r_score,
-       NTILE(5) OVER (ORDER BY fm.bills ASC)                AS f_score,
-       NTILE(5) OVER (ORDER BY fm.revenue ASC)               AS m_score
+       NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC, r.client_id) AS r_score,
+       NTILE(5) OVER (ORDER BY fm.bills ASC, r.client_id)                AS f_score,
+       NTILE(5) OVER (ORDER BY fm.revenue ASC, r.client_id)               AS m_score
 FROM recency r
 JOIN freq_monetary fm ON fm.client_id = r.client_id
 ORDER BY r.client_id;
@@ -41,9 +41,9 @@ freq_monetary AS (
 ),
 rfm AS (
     SELECT r.client_id,
-           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC) AS r_score,
-           NTILE(5) OVER (ORDER BY fm.bills ASC)                AS f_score,
-           NTILE(5) OVER (ORDER BY fm.revenue ASC)              AS m_score
+           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC, r.client_id) AS r_score,
+           NTILE(5) OVER (ORDER BY fm.bills ASC, r.client_id)                AS f_score,
+           NTILE(5) OVER (ORDER BY fm.revenue ASC, r.client_id)              AS m_score
     FROM recency r
     JOIN freq_monetary fm ON fm.client_id = r.client_id
 )
@@ -81,9 +81,9 @@ SELECT r.client_id,
        r.days_since_last_bill,
        fm.bills,
        fm.revenue,
-       NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC) AS r_score,
-       NTILE(5) OVER (ORDER BY fm.bills ASC)                AS f_score,
-       NTILE(5) OVER (ORDER BY fm.revenue ASC)              AS m_score
+       NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC, r.client_id) AS r_score,
+       NTILE(5) OVER (ORDER BY fm.bills ASC, r.client_id)                AS f_score,
+       NTILE(5) OVER (ORDER BY fm.revenue ASC, r.client_id)              AS m_score
 FROM recency r
 JOIN freq_monetary fm ON fm.client_id = r.client_id
 ORDER BY r.client_id;
@@ -104,9 +104,9 @@ freq_monetary AS (
 ),
 rfm AS (
     SELECT r.client_id,
-           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC) AS r_score,
-           NTILE(5) OVER (ORDER BY fm.bills ASC)                AS f_score,
-           NTILE(5) OVER (ORDER BY fm.revenue ASC)              AS m_score
+           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC, r.client_id) AS r_score,
+           NTILE(5) OVER (ORDER BY fm.bills ASC, r.client_id)                AS f_score,
+           NTILE(5) OVER (ORDER BY fm.revenue ASC, r.client_id)              AS m_score
     FROM recency r
     JOIN freq_monetary fm ON fm.client_id = r.client_id
 )
@@ -137,9 +137,9 @@ freq_monetary AS (
 ),
 rfm AS (
     SELECT r.client_id,
-           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC) AS r_score,
-           NTILE(5) OVER (ORDER BY fm.bills ASC)                AS f_score,
-           NTILE(5) OVER (ORDER BY fm.revenue ASC)              AS m_score
+           NTILE(5) OVER (ORDER BY r.days_since_last_bill DESC, r.client_id) AS r_score,
+           NTILE(5) OVER (ORDER BY fm.bills ASC, r.client_id)                AS f_score,
+           NTILE(5) OVER (ORDER BY fm.revenue ASC, r.client_id)              AS m_score
     FROM recency r
     JOIN freq_monetary fm ON fm.client_id = r.client_id
 ),
